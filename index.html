@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="recipeApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipe Management System</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- AngularJS -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+</head>
+<body ng-controller="MainCtrl as vm">
+
+  <header>🍳 Recipe Management System</header>
+
+  <div class="container">
+
+    <!-- Form Section -->
+    <div class="form-section animate__animated animate__fadeInUp">
+      <h2>{{ vm.editing ? 'Edit Recipe' : 'Add New Recipe' }}</h2>
+      <form name="recipeForm" novalidate ng-submit="vm.saveRecipe(recipeForm)">
+        <label>Recipe Title *</label>
+        <input type="text" ng-model="vm.form.title" name="title" required />
+
+        <label>Ingredients *</label>
+        <textarea ng-model="vm.form.ingredients" name="ingredients" required></textarea>
+
+        <label>Instructions *</label>
+        <textarea ng-model="vm.form.instructions" name="instructions" required></textarea>
+
+        <label>Upload Image</label>
+        <input type="file" file-read="vm.form.imageData" accept="image/*" />
+
+        <div class="form-actions">
+          <button type="submit" ng-disabled="recipeForm.$invalid">{{ vm.editing ? 'Update' : 'Add' }}</button>
+          <button type="button" ng-click="vm.resetForm()">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Search and Pagination -->
+    <div class="controls">
+      <input placeholder="Search by title or ingredient..." ng-model="vm.searchText" />
+      <label>Per page:
+        <select ng-model="vm.perPage" ng-options="n for n in vm.perPageOptions"></select>
+      </label>
+    </div>
+
+    <!-- Recipe List -->
+    <div class="list-section animate__animated animate__fadeInUp">
+      <h2>Recipes ({{ vm.filteredCount }})</h2>
+
+      <div class="recipe-card animate__animated animate__fadeInUp"
+           ng-repeat="r in vm.recipes | filter:vm.searchFilter | limitTo:vm.perPage:vm.currentPage*vm.perPage">
+        <img ng-if="r.imageData" ng-src="{{ r.imageData }}" />
+        <div>
+          <h3>{{ r.title }}</h3>
+          <p><strong>Ingredients:</strong> {{ r.ingredients }}</p>
+          <div class="card-actions">
+            <button ng-click="vm.viewRecipe(r)">View</button>
+            <button ng-click="vm.startEdit(r)">Edit</button>
+            <button ng-click="vm.deleteRecipe(r)">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" ng-if="vm.pageCount > 1">
+        <button ng-disabled="vm.currentPage === 0" ng-click="vm.prevPage()">Prev</button>
+        <button ng-repeat="n in [].constructor(vm.pageCount) track by $index"
+                ng-class="{'active': $index === vm.currentPage}"
+                ng-click="vm.gotoPage($index)">{{$index+1}}</button>
+        <button ng-disabled="vm.currentPage === vm.pageCount-1" ng-click="vm.nextPage()">Next</button>
+      </div>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal" ng-if="vm.viewing">
+      <div class="modal-content animate__animated animate__zoomIn">
+        <button class="close" ng-click="vm.viewing=null">✕</button>
+        <h2>{{ vm.viewing.title }}</h2>
+        <img ng-if="vm.viewing.imageData" ng-src="{{ vm.viewing.imageData }}" />
+        <h3>Ingredients</h3>
+        <p>{{ vm.viewing.ingredients }}</p>
+        <h3>Instructions</h3>
+        <p>{{ vm.viewing.instructions }}</p>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
